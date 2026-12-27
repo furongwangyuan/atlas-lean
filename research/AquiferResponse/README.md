@@ -1,6 +1,6 @@
 # Theis drawdown, storage and parameter recovery
 
-How much information does one observation carry? How much changes with a second reading? In this ideal confined aquifer, one positive reading permits every positive transmissivity, with a sharp upper bound on storativity. Two strictly ordered readings at different similarity scales determine both parameters if the withdrawal rate is known. Even a narrow interval of uncertainty can remove the upper bound on transmissivity when the reading intervals meet.
+How much information does one observation carry? How much changes with a second reading? In this ideal confined aquifer, one positive reading permits every positive transmissivity, with a sharp upper bound on storativity. Two strictly ordered readings at different similarity scales determine both parameters if the withdrawal rate is known. When the reading intervals meet and still permit a strictly ordered pair, compatible transmissivities have no finite upper bound.
 
 This companion starts at the [Theis contribution](https://github.com/furongwangyuan/atlas-lean/commit/51816d6882da14193edb0501d9ebab187e58db89) for [ATLAS #61784](https://github.com/facebookresearch/atlas-lean/pull/61784). It imports the existing [solution](../../library/PhyslibExt/EarthScience/Theis.lean) and its [well function](../../library/PhyslibExt/EarthScience/Theis/Basic.lean). The supplementary files live outside the library. They describe mathematical consequences of the constant-rate similarity model. No field validation is claimed.
 

@@ -1,6 +1,6 @@
 # What two drawdowns determine
 
-With a known positive pumping rate, two exact drawdowns identify a unique positive pair of storativity and transmissivity whenever the readings are strictly ordered by squared distance over elapsed time. If the two uncertainty intervals touch, a compatible transmissivity can be arbitrarily large. This distinction is invisible in a calculation that only fits the central values.
+With a known positive pumping rate, two exact drawdowns identify a unique positive pair of storativity and transmissivity whenever the readings are strictly ordered by squared distance over elapsed time. If the uncertainty intervals touch and still allow at least one pair with $b<a$, compatible transmissivities have no finite upper bound. For example, $A=[1,2]$ and $B=[2,3]$ touch but force $b\ge a$, so there is no fit. This distinction is invisible in a calculation that only fits the central values.
 
 ## Geometry and assumptions
 
