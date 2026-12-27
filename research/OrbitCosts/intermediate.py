@@ -26,6 +26,7 @@ def root(x):
 
 def value(r, t):
     """Independent form of the scalar cost, combining the two positive roots."""
+    r, t = Q(r), Q(t)
     assert r > 1 and 0 <= t <= 1/r
     a, b = root(2/(1+t))
     c, d = root(2*(t+1/r))
@@ -34,6 +35,7 @@ def value(r, t):
 
 
 def direct(r, t):
+    r, t = Q(r), Q(t)
     a, b = root(2/(1+t))
     c, d = root(2/r)
     e, f = root(1+r*t)
@@ -48,6 +50,7 @@ def limit(r):
 
 
 def reference(r):
+    r = Q(r)
     a, b = root(2*r/(1+r))
     c, d = root(1/r)
     return a-1+c-b/r, b-1+d-a/r
@@ -73,6 +76,7 @@ def transition(r):
 
 def root_bracket(r):
     """Rationalized positive stationary root for r > 9."""
+    r = Q(r)
     lo, hi = root(r*(3*r-2))
     a = (r-9)/(3*(r+1)+2*hi)
     b = (r-9)/(3*(r+1)+2*lo)
@@ -87,6 +91,7 @@ def root_bracket(r):
 
 def derivative(r, t):
     """Check the sign algebra by the two squared derivative terms."""
+    r, t = Q(r), Q(t)
     left = 2/(t+1/r)
     right = 2*(3+t)**2/(1+t)**3
     q = score(r, t)
@@ -103,6 +108,7 @@ def derivative(r, t):
 
 
 def sample(r):
+    r = Q(r)
     zero = Q()
     end = 1/r
     assert score(r, zero) == r-9

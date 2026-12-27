@@ -31,6 +31,7 @@ def two_roots(u, v, h, w, r):
 
 def compare(R, t, c, d):
     """Sign of (1-t)/sqrt(1+t) + sqrt(t+1/R) - (c+d sqrt(R))."""
+    R, t, c, d = map(F, (R, t, c, d))
     assert R > 1 and t >= 0
     e, b, a = 1 / (1+t), t + 1/R, 1-t
     # The positive square root dominates the signed first term for t > 1.
@@ -41,6 +42,7 @@ def compare(R, t, c, d):
 
 
 def check_pair(R, t):
+    R, t = F(R), F(t)
     # Divide by sqrt(2) and move the limiting constant to the other side.
     # Each proposed bound now has the form c + d sqrt(R).
     c1, d1 = 1 - 3*t/2, 1/R + t/2

@@ -37,6 +37,7 @@ def sqrt_bracket(q, places=64):
 
 def cost_bracket(a, b):
     """Enclose both radicals directly on [a,b], without using stationarity."""
+    a, b = Q(a), Q(b)
     assert 1 <= a <= b
     # Both (1 - 1/r) and the first square root increase. The other root decreases.
     h_lo = sqrt_bracket(2*a/(1+a))[0]
@@ -48,6 +49,7 @@ def cost_bracket(a, b):
 
 def rate_bracket(r):
     """Enclose the derivative numerator before conjugation and divide."""
+    r = Q(r)
     h_lo, h_hi = sqrt_bracket(2*r/(1+r))
     g_lo, g_hi = sqrt_bracket(1/r)
     d = 2*r*r*(1+r)

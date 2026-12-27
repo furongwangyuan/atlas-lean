@@ -24,6 +24,7 @@ def root(x):
 
 def squared(x, y):
     """Use the given squared values directly, with both positive arguments."""
+    x, y = Q(x), Q(y)
     assert x > 0 and y > 0
     result = 2/x-2/(x+y)
     assert result > 0 and result*x*(x+y) == 2*y
@@ -46,6 +47,7 @@ def check_overlap(a, b):
 
 
 def check(r, b):
+    r, b = Q(r), Q(b)
     assert ONE < r <= b
     p, q = squared(ONE, b), squared(b, ONE)
     u, v = squared(b, r), squared(r, b)

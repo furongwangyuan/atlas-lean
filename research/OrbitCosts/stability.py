@@ -27,6 +27,7 @@ def compare(a, b, c, d):
 
 def parameters(t):
     """Rational points on 2/H² - B² = 1 from B = 1 + t(1/H - 1)."""
+    t = F(t)
     u = 2 * (t - 2) / (t**2 - 2)
     H, B = 1 / (1 - u), 1 - t * u
     a = B**2
@@ -37,6 +38,7 @@ def parameters(t):
 
 
 def check_point(R, H, B, y, excess):
+    R, H, B, y, excess = map(F, (R, H, B, y, excess))
     a, r, lam = 1 / R, 1 / H, H**2 / 4
     x2 = max(F(0), 2 * (1 - a) - (1 - a**2) * y**2) + excess
     w = x2 + (1 - a**2) * y**2 - 2 * (1 - a)
