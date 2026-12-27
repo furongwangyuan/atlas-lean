@@ -10,6 +10,7 @@ ONE = F(1)
 
 def root_decision(mean, variance, p):
     """Test the larger quadratic root with exact signs, before squaring."""
+    mean, variance, p = map(F, (mean, variance, p))
     assert mean > 0 and 0 < p <= 1
     c = (variance-mean+mean**2)/mean**2
     if c < 0:
@@ -25,20 +26,44 @@ def root_decision(mean, variance, p):
 
 def direct(mean, variance, p):
     """Check the adjacent-integer variance floor after undoing thinning."""
+    mean, variance, p = map(F, (mean, variance, p))
+    assert mean > 0 and 0 < p <= 1
     m, v = mean/p, (variance-(1-p)*mean)/(p*p)
     f = m - int(m)
     return v >= f*(1-f)
 
 
 def inverse(p):
+    p = F(p)
+    assert 0 < p <= 1
     return (1 - 1/p + 1/(6*p*p), 1/p - 1/(3*p*p), 1/(6*p*p))
 
 
 def thin(weights, p):
     """Sum all binomial output probabilities."""
+    weights = tuple(map(F, weights))
+    p = F(p)
+    assert 0 < p <= 1
     return tuple(sum(w*comb(k,i)*p**i*(1-p)**(k-i)
                      for k,w in enumerate(weights) if k >= i)
                  for i in range(len(weights)))
+
+
+def mixed_inputs():
+    """At this boundary, dividing two Python ints must retain exactness."""
+    p = F(7,10)
+    for a, b in ((3,1), (3,F(1)), (F(3),1), ("3","1")):
+        assert root_decision(a, b, p) and direct(a, b, p)
+        assert not root_decision(a, b, p-F(1,10**16))
+        assert root_decision(a, b, p+F(1,10**16))
+    assert root_decision(3,1,"0.7")
+    assert inverse(1) == (F(1,6), F(2,3), F(1,6))
+    source = [0, 0, 0, 0, F(5,7), F(2,7)]
+    out = thin(source, p)
+    assert sum(out) == 1
+    assert sum(k*w for k,w in enumerate(out)) == 3
+    assert sum((k-3)**2*w for k,w in enumerate(out)) == 1
+    print("Mixed inputs and binomial witness passed at efficiency 7/10")
 
 
 def count_tests():
@@ -97,5 +122,6 @@ def histogram_tests():
 
 
 if __name__ == "__main__":
+    mixed_inputs()
     count_tests()
     histogram_tests()
