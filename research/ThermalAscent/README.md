@@ -52,6 +52,29 @@ link the differential equations to the [inverse formulas](Inversion.md).
 [Existence and uniqueness](Existence.lean) include a launch at zero
 volume, for which the speed is singular as $t$ decreases to zero.
 
+### Computing small residuals
+
+Keep the original readings as integers, fractions or decimal strings.
+Rounding the readings can change whether the data are feasible.
+For example, let $p=10^{10}+j$, $q=3p+10^5$ and $r=4p+400001$.
+Then $pr-d^2=j$ for $j=-1,0,1$. Direct binary64 arithmetic gives
+zero in all three cases. The [exact solver](inversion.py) distinguishes
+an impossible launch, a zero launch and a positive launch.
+
+Use $u(u+e)=d^2$ and $z=d/u$ to obtain
+
+$$
+ I=\frac{pr-d^2}{r+u},\qquad
+ h=3-z=\frac{8d-3e}{3d+u},\qquad
+ \theta=2\arcsin(\sqrt h/2).
+$$
+
+After calling `inverse`, use `decimal_value(I)` and `phase(z)` for
+numerical estimates. The conversion uses the conjugate to avoid
+subtracting nearly equal numbers. Subtract bounds in the same
+quadratic field before conversion to retain a narrow width. Keep
+comparisons exact when deciding feasibility or endpoint order.
+
 ## What if the measurements have uncertainty?
 
 For two consistent triples let $\varepsilon$ be the largest absolute
@@ -72,9 +95,10 @@ records. For arbitrary independent measurement intervals first convert
 radius endpoints to fourth powers and test whether any record is feasible.
 
 The [projection formulas](Projections.md) give exact marginal ranges
-including endpoint rules. If all three intervals overlap, the increment
-can approach zero while remaining positive. Then the two frequencies at
-the boundaries remain attainable but the minimum amplitude is excluded.
+including endpoint rules. If the box is feasible and all three intervals
+share a point, the increment can approach zero while remaining positive.
+Both frequency endpoints remain attainable. The infimum of the amplitude
+is zero and is never attained.
 See the [increment and amplitude construction](ProjectionProof.md) and
 [launch projection](Initial.md). Separate marginal choices can be
 incompatible with one another.
@@ -82,10 +106,17 @@ incompatible with one another.
 ## How does stratification affect the peak speed?
 
 For the same inertia, stratification lowers the speed at each common
-positive time during ascent, as well as the maximum speed. The two
-source laws use different inertia factors. Keeping those conventions
-allows a reversal. With $\gamma_U/\gamma_S=3/2$, equal maxima occur at a
-dimensionless release parameter between 0.565640014997 and 0.565640014998.
+positive time during ascent. At positive launch radius it also lowers
+the maximum speed. The two source laws use different inertia factors.
+Keeping those conventions allows a reversal. With $\gamma_U/\gamma_S=3/2$,
+the maxima agree for a dimensionless release parameter between
+0.565640014997 and 0.565640014998.
+
+For a small positive release parameter $\delta$, the peak cosine
+$c_*$ can round to one. The [trajectory check](finite.py) solves
+$b^2+(2+4\delta)b=4\delta$ for $b=1-c_*$ and uses the half-angle
+formula. For $\delta=2^{-60}$ this gives a peak phase of about
+$1.86265\times10^{-9}$ radians.
 
 The [finite-radius comparison](Finite.md) explains the convention and
 time scales. The [peak bounds](Peak.md) give a quantitative test of

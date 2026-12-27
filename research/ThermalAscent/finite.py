@@ -2,7 +2,7 @@
 
 from fractions import Fraction as Q
 from itertools import product
-from math import acos, pi, sqrt
+from math import acos, asin, isclose, isfinite, pi, sqrt
 
 if not __debug__:
     raise SystemExit("Run with assertions enabled.")
@@ -16,6 +16,37 @@ def delta(c):
 
 def peak_power(c):
     return c**2*(3-c)/(1+c)
+
+
+def peak_geometry(d):
+    """Return the peak cosine, one minus that cosine and phase for a positive release."""
+    if not isfinite(d) or d <= 0:
+        raise ValueError("The release parameter must be finite and positive.")
+    if d <= 1:
+        # Solve b^2 + (2 + 4d)b = 4d directly. The cosine can round to one.
+        t = 1+2*d
+        b = 4*d/(t+sqrt(t*t+4*d))
+        return 1-b, b, 2*asin(sqrt(b/2))
+    # Scale the cosine equation by 1/d before any squaring.
+    r = 1/d
+    c = 3*r/(2*(1+r)+sqrt(4+8*r+r*r))
+    return c, 1-c, acos(c)
+
+
+def check_geometry():
+    for exponent in (60, 500, 1000):
+        d = 2.0**-exponent
+        c, b, phase = peak_geometry(d)
+        assert c == 1 and b == 2*d and isclose(phase, 2*sqrt(d), rel_tol=2e-15)
+        assert d+b == 3*d
+    for cosine in (Q(1, 1000), Q(1, 3), Q(1, 2), Q(999, 1000)):
+        c, b, phase = peak_geometry(float(delta(cosine)))
+        assert isclose(c, float(cosine), rel_tol=2e-15)
+        assert isclose(b, float(1-cosine), rel_tol=2e-15)
+        assert isclose(phase, acos(float(cosine)), rel_tol=2e-14)
+    c, b, phase = peak_geometry(2.0**1000)
+    assert c == 0.75*2.0**-1000 and b == 1 and isclose(phase, pi/2, rel_tol=2e-15)
+    print("Peak geometry verified at eight release scales.")
 
 
 def gaps(c, d):
@@ -108,13 +139,13 @@ def trajectories():
         omega = n/sqrt(gs)
         r0 = (4*alpha*buoyancy/(mu*n*n))**0.25
         ri = r0*d**0.25
-        c = 3/(2*(1+d)+sqrt(4*(1+d)**2-3))
+        c, b, phase = peak_geometry(d)
         tu = ri**2*sqrt(mu*k*gs/(alpha*buoyancy))
         wu = sqrt(buoyancy/(mu*k*gs*alpha))/(3**0.75*ri)
         ws = wu*(k*k*peak_power(c))**0.25
         neutral_speed = omega*r0/(4*alpha)/(d+1)**0.75
         # Each row starts again from release. The last column is the target radius.
-        cases = [(acos(c)/omega, n, gs, ws, r0*(d+1-c)**0.25),
+        cases = [(phase/omega, n, gs, ws, r0*(d+b)**0.25),
                  (tu, 0, k*gs, wu, ri*3**0.25),
                  (pi/(2*omega), n, gs, neutral_speed, r0*(d+1)**0.25),
                  (pi/omega, n, gs, 0, r0*(d+2)**0.25)]
@@ -208,4 +239,5 @@ def thresholds():
 if __name__ == "__main__":
     peaks()
     thresholds()
+    check_geometry()
     trajectories()

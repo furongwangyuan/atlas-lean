@@ -1,10 +1,11 @@
 """Exact checks for three radius samples from a rising thermal. Standard library only."""
 
 from dataclasses import dataclass
+from decimal import Decimal, localcontext
 from fractions import Fraction as F
 from functools import total_ordering
 from itertools import combinations, combinations_with_replacement, product
-from math import isqrt
+from math import asin, isclose, isqrt, pi
 
 if not __debug__:
     raise SystemExit("Run with assertions enabled.")
@@ -111,6 +112,36 @@ def inverse(data):
         return None
     u = larger_root(-e, d*d)
     return p-u, u, d/u
+
+
+def decimal_value(x):
+    """Approximate a rational or quadratic value in the current decimal context."""
+    def rational(q):
+        return Decimal(q.numerator)/Decimal(q.denominator)
+
+    # projections.py loads this file separately, giving its own Surd class.
+    if not hasattr(x, "r"):
+        return rational(F(x))
+    a, b, r = x.a, x.b, x.r
+    square = b*b*r
+    radical = rational(square).sqrt()
+    if b < 0:
+        radical = -radical
+    if a*b < 0:
+        # Form the small numerator exactly before rounding the conjugate.
+        return rational(a*a-square)/(rational(a)-radical)
+    return rational(a)+radical
+
+
+def phase(z):
+    """Approximate the angle in radians from an exact inverse or interval endpoint."""
+    if not 2 <= z <= 3:
+        raise ValueError("Use an ascent coordinate between two and three.")
+    with localcontext() as ctx:
+        ctx.prec = 28
+        chord = float(decimal_value(3-z).sqrt())
+    # The cubic correction is below one ulp here. Halving can erase a subnormal.
+    return chord if chord < 2.0**-26 else 2*asin(chord/2)
 
 
 def interval(box):
@@ -227,6 +258,35 @@ def check_points():
     print("Rational round trips", n, "and irrational singleton verified")
 
 
+def check_precision():
+    for c in (-1, 0, 1):
+        p = 10**10+c
+        q, r = 3*p+10**5, 4*p+400001
+        assert p*r-(q-p)**2 == c
+        result = inverse((p, q, r))
+        if c < 0:
+            assert result is None
+            continue
+        initial, u, _ = result
+        assert initial*(r+u) == c
+        assert abs(decimal_value(initial)*decimal_value(r+u)-c) < Decimal("1e-24")
+
+    p, q, r = 2-F(1, 2**52), 5, 10
+    _, u, z = inverse((p, q, r))
+    d, e = q-p, r-p
+    assert (3-z)*(3*d+u) == 8*d-3*e
+    assert isclose(phase(z), 1.0536712127723509e-8, rel_tol=2e-15)
+    assert phase(3) == 0 and isclose(phase(2), pi/3, rel_tol=2e-15)
+    assert phase(3-F(1, 2**2148)) == 2.0**-1074
+
+    # The width survives at ordinary precision if subtraction precedes conversion.
+    _, u, z = inverse((1, 3, F(19, 3)-F(1, 2**130)))
+    (lo, hi), _ = series(3-z)
+    width = decimal_value(u*(hi-lo))
+    assert Decimal("1.81e-804") < width < Decimal("1.83e-804")
+    print("Launch signs, phase boundaries and a narrow amplitude enclosure verified.")
+
+
 def check_example():
     box = ((F(7, 4), F(9, 4)), (F(17, 4), F(19, 4)), (F(7), F(15, 2)))
     lo, hi = interval(box)
@@ -277,6 +337,7 @@ def check_sharpness():
 
 if __name__ == "__main__":
     check_points()
+    check_precision()
     check_example()
     check_sharpness()
     check_boxes()
