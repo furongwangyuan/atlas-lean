@@ -40,10 +40,10 @@ On the unit beam, $f''=1/5$. Using $t=(1-y)/2$ and $t=(1+y)/2$, each half contri
 The exact derivative norms squared are $1/50$ for the string and $1/25$ for the beam. Dividing each error integral by its own reference norm squared yields the [common relative squared error](Physical.lean#L205-L221)
 
 $$
- D_M=10E_M=1-\frac8{\pi^2}\sum_{j=0}^{M-1}\frac1{(2j+1)^2},
- \qquad E_M=g(1)-P_M(1).
+ D_M=10A_M=1-\frac8{\pi^2}\sum_{j=0}^{M-1}\frac1{(2j+1)^2},
+ \qquad A_M=g(1)-P_M(1).
 $$
 
-Thus the relative squared errors coincide with the relative displacement deficit at the pluck point, whose target height is $1/10$. The relative $L^2$ errors are $\sqrt{D_M}$. The empty sum gives $D_0=1$, and one retained mode gives $D_1=1-8/\pi^2$.
+Here $A_M$ is the absolute displacement error at the pluck point. Dividing by the target height $1/10$ gives the relative error $D_M$, denoted by $E_m$ in the overview for $m=M$. The relative $L^2$ errors are $\sqrt{D_M}$. The empty sum gives $D_0=1$, and one retained mode gives $D_1=1-8/\pi^2$.
 
 These identities concern squared derivative norms of the initial shapes. In a linear model with fixed positive tension or flexural rigidity, a common multiplicative energy prefactor cancels in the corresponding ratio for each system. The formulas make no assumptions about subsequent dynamics or boundary compatibility of the initial curvature.

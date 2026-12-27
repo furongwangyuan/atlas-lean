@@ -25,9 +25,10 @@ count strictly exceeds the tolerance.
 
 For the given beam and string, $E_m$ measures the omitted fraction of
 the respective squared derivative norm and the relative string midpoint
-error. The derivative norm error itself has relative size $\sqrt{E_m}$.
-Thus a 1% tolerance in energy requires 21 odd modes, while a 1%
-tolerance in derivative norm requires 2,027. The theorem
+error. The relative $L^2$ error in the string slope or beam curvature
+is $\sqrt{E_m}$. A 1% tolerance on this error therefore sets a threshold
+of $10^{-4}$ on $E_m$, which requires 2,027 odd modes. A 1% tolerance
+on the energy loss requires 21. The theorem
 `cutoff_norm_percent` establishes the strict and weak tests for the
 square root. The physical identifications are separate from these
 scalar cutoff proofs.

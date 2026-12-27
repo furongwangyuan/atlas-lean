@@ -68,12 +68,12 @@ $$
 
 ## From the projection to the sharp error
 
-Define the centered polynomial and the midpoint deficit by
+Define the centered polynomial and the absolute midpoint error by
 
 $$
  C_M(d)=\sum_{j<M}\frac{\cos(k_jd)}{5k_j^2},
  \qquad
- E_M=\frac1{10}-C_M(0).
+ A_M=\frac1{10}-C_M(0).
 $$
 
 At $d=|x-1|$, the polynomial $C_M(d)$ equals $P_M(x)$. Since every mode is odd, $C_M(2-d)=-C_M(d)$. For $0<d\le2$, choose $u=d/2$ in the projection inequality and use $1-\cos(2v)=2\sin^2v$. This gives
@@ -82,24 +82,24 @@ $$
  C_M(0)-C_M(d)=\frac25\sum_{j<M}\frac{\sin^2(k_jd/2)}{k_j^2}<\frac d{10}.
 $$
 
-Taking $d=2$ proves $E_M>0$. For $0<d<2$, applying the inequality at both $d$ and $2-d$ gives
+Taking $d=2$ proves $A_M>0$. For $0<d<2$, applying the inequality at both $d$ and $2-d$ gives
 
 $$
- -E_M<\frac{1-d}{10}-C_M(d)<E_M.
+ -A_M<\frac{1-d}{10}-C_M(d)<A_M.
 $$
 
-At $d=0$ the middle expression is $E_M$, and at $d=2$ it is $-E_M$. These two values settle both extremum questions.
+At $d=0$ the middle expression is $A_M$, and at $d=2$ it is $-A_M$. These two values settle both extremum questions.
 
-* On the [physical string](Profile.lean#L309-L349), $d=|x-1|\le1$. The maximum of $|g-P_M|$ is $E_M$, only at $x=1$.
-* On the [unit beam](Profile.lean#L351-L391), take $d=2t$. The slope error $f'(t)-B_M'(t)$ is the negative of the middle expression. The maximum of its absolute value is $E_M$, only at $t=0,1$.
+* On the [physical string](Profile.lean#L309-L349), $d=|x-1|\le1$. The maximum of $|g-P_M|$ is $A_M$, only at $x=1$.
+* On the [unit beam](Profile.lean#L351-L391), take $d=2t$. The slope error $f'(t)-B_M'(t)$ is the negative of the middle expression. The maximum of its absolute value is $A_M$, only at $t=0,1$.
 
-Here $E_M=1/10-\frac4{5\pi^2}\sum_{j<M}(2j+1)^{-2}$. The exact finite formula includes $E_0=1/10$. Its strict decrease follows by subtracting the next positive term.
+Here $A_M=1/10-\frac4{5\pi^2}\sum_{j<M}(2j+1)^{-2}$. The exact finite formula includes $A_0=1/10$. Its strict decrease follows by subtracting the next positive term.
 
 ## Independent numerical checks
 
 Run `python3 -IB profile.py` in this directory. The [standard-library script](profile.py) integrates the original physical profiles at 8,192 and 16,384 equal subintervals using composite Simpson quadrature. It tests the first 64 modes including the even ones. The sampled reconstructions use these integrals, with the separate normalization factors two and one. For eight cutoffs through $M=32$ the script checks the sign, derivative scaling and two error maxima on 513-point grids. A separate finite difference in the string coordinate checks the factor $1/2$. These floating-point tests check conventions. The proof above gives the continuous extrema.
 
-For the finite expression $E_M$, exact rational arithmetic and alternating arctangent bounds for $\pi=16\arctan(1/5)-4\arctan(1/239)$ enclose all 513 values from $M=0$ to $512$. Representative outward bounds are
+For the finite expression $A_M$, exact rational arithmetic and alternating arctangent bounds for $\pi=16\arctan(1/5)-4\arctan(1/239)$ enclose all 513 values from $M=0$ to $512$. Representative outward bounds are
 
 | Odd modes kept | Lower endpoint | Upper endpoint |
 | ---: | ---: | ---: |

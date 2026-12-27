@@ -4,8 +4,8 @@ Retaining 21 odd harmonics, through mode 41, puts three relative losses
 below 1%. Retaining 20 fails. The same criterion applies to the missing
 bending energy of the parabolic beam, the missing slope energy of the
 plucked string and the loss of string displacement at the midpoint.
-For a 1% bound on the relative **derivative norm** the required count
-rises to 2,027.
+A 1% bound on the relative $L^2$ error in the string slope or beam
+curvature requires 2,027 odd harmonics.
 
 ## The common tail
 
@@ -18,7 +18,7 @@ $$
 
 The [odd part of the Basel sum](Normalization.lean) is $T_0=\pi^2/8$.
 For the unit beam $f(x)=x(x-1)/10$ and the length-two string
-$g(x)=\min(x,2-x)/10$, the positive odd sine coefficients are
+$g(x)=\min(x,2-x)/10$, the sine coefficients at each positive odd index $n$ are
 
 $$
  b_n=-\frac{4}{5(n\pi)^3},\qquad

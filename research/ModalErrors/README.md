@@ -1,11 +1,10 @@
 # A common error law for a beam and a plucked string
 
-How many sine modes reproduce the slope of a plucked string to one
-percent? For the profile below, retaining **21 odd modes** suffices
-for a one percent error at the peak of the displacement. A one percent
-relative error in the $L^2$ norm of the slope requires **2,027 odd modes**.
-An initially parabolic beam has exactly the same two thresholds for its
-slope and curvature, respectively.
+How many odd sine modes reproduce a plucked string to within one percent?
+For the profile below, the minimum is **21 odd modes** for the peak
+displacement and **2,027 odd modes** for the relative $L^2$ error in
+the slope. A parabolic beam has the same two thresholds for its maximum
+slope error and its relative $L^2$ curvature error, respectively.
 
 This study brings together the [beam coefficients](../../library/PhyslibExt/Elasticity/ParabolicSineCoefficients.lean)
 from [ATLAS #61794](https://github.com/facebookresearch/atlas-lean/pull/61794)
@@ -35,7 +34,14 @@ the full physical interval of its own profile.
 | Squared $L^2$ slope error of the string divided by $1/50$ | $E_m$ | Integrated over $[0,2]$ |
 | Squared $L^2$ curvature error of the beam divided by $1/25$ | $E_m$ | Integrated over $[0,1]$ |
 
-Thus the relative derivative **norm** error is $\sqrt{E_m}$.
+Taking the $L^2$ norm of each derivative error gives
+
+$$
+ \frac{\lVert g'-P_m'\rVert_2}{\lVert g'\rVert_2}
+ =\frac{\lVert f''-B_m''\rVert_2}{\lVert f''\rVert_2}
+ =\sqrt{E_m}.
+$$
+
 The squared norms are proportional to the corresponding elastic energies
 under constant material factors. The calculation concerns initial
 configurations. It uses no equation of motion. The string has a corner
