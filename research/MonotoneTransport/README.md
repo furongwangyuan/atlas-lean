@@ -1,7 +1,7 @@
 # How much error does monotone transport force?
 
-A linear transport rule shifts a sampled field by a prescribed number
-of grid cells. The [ATLAS result](../../library/MathlibExt/Analysis/Numerical/GodunovOrderBarrier.lean)
+A linear transport rule approximates a shift by a prescribed number
+of grid cells. On the integer line the [ATLAS result](../../library/MathlibExt/Analysis/Numerical/GodunovOrderBarrier.lean)
 shows that a monotone rule cannot reproduce every quadratic unless it
 takes an exact integer step. This study quantifies the error and asks
 what happens when we permit negative weights.
@@ -20,7 +20,8 @@ row has that same mean, even when one full step could be exact.
 * [Successive steps](Composition.md) allows dependence on earlier steps.
   It explains how requiring only marginal means lets coordinated
   rounding recover a translation that conditional means preclude.
-* [Advection](Advection.md) relates the variance to physical spreading.
+* [Advection](Advection.md) distinguishes position variance on the line
+  from concentration variance on a periodic grid.
   When every active pair spans at most a half turn of a Fourier mode,
   the adjacent rule minimizes the energy loss. Every larger cutoff
   admits a strict reversal. A wider stencil can preserve a wave even
@@ -28,8 +29,10 @@ row has that same mean, even when one full step could be exact.
 
 ## When the update can overshoot
 
-The negative mass $\eta$ is the largest possible one-step undershoot
-on data between zero and one. The maximum output is $1+\eta$.
+With independently assignable data in $[0,1]$, the negative mass $\eta$
+is the largest possible one-step undershoot. The maximum output is
+$1+\eta$. On a periodic grid first combine all weights that read the
+same cell when computing this range.
 
 * [Quadratic reproduction](Signed.md) gives the minimum absolute error
   at every cap on $\eta$ for a stencil containing the adjacent pair.

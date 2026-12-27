@@ -1,6 +1,6 @@
 # Numerical spreading and damping in passive scalar advection
 
-For a linear monotone transport step, the quadratic error gives an exact
+On the integer line the error of a monotone linear step on $x^2$ gives the exact
 **increase in the spatial variance of a tracer packet**. It also determines
 the leading loss of long waves. At a specific finite wavelength the entire
 stencil matters. We give a sharp wavelength range in which adjacent
@@ -18,17 +18,30 @@ $$
  \mu_i=\sum_m m c_{i,m}=-\nu_i=k_i+t_i .
 $$
 
-At each step take prescribed nonnegative coefficients on a finite integer
-stencil. They sum to one and are independent of position and tracer data.
-Here $k_i=\lfloor\mu_i\rfloor$ and $0\le t_i<1$. Preserving nondecreasing
-inputs gives the sign condition. Normalization and the correct first moment
-are additional assumptions. We study pure advection on an infinite or periodic
-grid, with no boundary closures.
+We use the full integer line or a periodic grid of $N\ge1$ cells. On both
+grids we prescribe nonnegative coefficients on a finite integer stencil.
+They sum to one and are independent of position and tracer data. We impose
+the first moment above, with $k_i=\lfloor\mu_i\rfloor$ and $0\le t_i<1$.
+All moments and stencil spans use the original integer offsets. Only the
+data index $j+m$ wraps modulo $N$ on a periodic grid.
+
+On the line, preserving nondecreasing sequences forces each coefficient to
+be nonnegative. For the step $u_j=\mathbf 1_{\{j\ge r\}}$, the difference
+$(\mathcal T_i u)_0-(\mathcal T_i u)_{-1}$ equals $c_{i,r}$. On a periodic
+grid every globally nondecreasing sequence is constant. Even requiring
+$\mathcal T_i u\le\mathcal T_i v$ whenever $u\le v$ tests only the **sum**
+of weights in each residue class. A unit pulse isolates that sum. For
+example, weights $3/2,-1/2$ at offsets $0,3$ give the identity on three
+cells despite the negative coefficient.
 
 Let $X_i$ have probabilities $c_{i,m}$. Write $V_i$ for its variance in cell
 units and $M_i$ for the mass outside $k_i,k_i+1$. The [sharp lattice bound](Quantitative.md)
-gives $V_i\ge t_i(1-t_i)+2M_i$. The error on $x^2$ is exactly $h^2V_i$
-since $E[(x+hX_i)^2]=(x-a_i\Delta t_i)^2+h^2 V_i$.
+gives $V_i\ge t_i(1-t_i)+2M_i$. On the line the error on $x^2$ is exactly
+$h^2V_i$ since $E[(x+hX_i)^2]=(x-a_i\Delta t_i)^2+h^2 V_i$.
+Wrapping a finite list of squares changes the data. At unit spacing,
+average offsets $-1,0$ at cell zero. The line gives $1/2$ while the
+periodic repetition of $(0,1,4)$ gives $2$. Relative to the polynomial
+target $(-1/2)^2$, the differences are $1/4$ and $7/4$, respectively.
 
 ## What the diffusivity measures
 
@@ -60,10 +73,12 @@ $$
  |R_i|\le\frac{h^3}{6}\sup |f'''|\,E|X_i-\mu_i|^3 .
 $$
 
-Take the supremum over the span of the sampled points. Accuracy of the
-second-derivative approximation depends on the remainder.
+Take the supremum over the unwrapped span of the sampled points. For
+periodic data this estimate uses a $C^3$ periodic extension of the profile.
+Accuracy of the second-derivative approximation depends on the remainder.
 
-Over $T=\sum_i\Delta t_i$, the [variance addition rule](Composition.md) yields
+For a packet on the line over $T=\sum_i\Delta t_i$, the
+[variance addition rule](Composition.md) yields
 
 $$
  \sigma_T^2-\sigma_0^2=h^2\sum_i V_i=2T\bar\kappa,\qquad
@@ -113,7 +128,8 @@ decrease. Position moments use an unwrapped grid. The periodic calculation
 concerns variations of the field.
 
 On the infinite grid use physical wavenumber $\xi$ with $\theta=h\xi$ in
-$[-\pi,\pi]$. A periodic grid samples this same symbol at discrete phases.
+$[-\pi,\pi]$. A grid of period $N$ samples this symbol only at phases
+with $N\theta\in2\pi\mathbb Z$.
 A Fourier mode $e^{\mathrm i j\theta}$ is multiplied by $G(\theta)=E[e^{\mathrm i X\theta}]$, whereas
 exact advection multiplies it by $e^{\mathrm i \mu\theta}$. With an independent copy
 $X'$ of the offset, the fraction of mode energy lost is
@@ -125,6 +141,12 @@ $$
 $$
 
 The expansion follows from finite support and $E[(X-X')^2]=2V$.
+For example, equal weights at $0,3$ have $V=9/4$ but leave all three-cell
+data unchanged. The loss is zero at $\theta=\pm 2\pi/3$ and $1/2$ at
+$\theta=\pi/2$, a phase unavailable on this grid.
+
+The limit below concerns the continuous symbol. At fixed $N$ and $h$,
+the permitted nonzero wavenumbers stay a positive distance from zero.
 For a fixed finite sequence of the prescribed convolution steps, the gains
 multiply. Hence the diffusivity inferred from log amplitude satisfies
 
@@ -279,7 +301,7 @@ minimum and sharpness of the penalty coefficient, and derives the physical
 interpretation and remaining wavelength estimates.
 
 Run `python3 -IB advection.py`. The [standard-library script](advection.py)
-transports a pulse and a periodic wave in both directions, checks the
-half-turn inequalities at rational cosines and verifies the counterexamples
-by exact phase identities. It bounds the limiting exponential using the
-alternating series for $e^{-1}$.
+checks the three-cell examples and transports a pulse and a periodic wave
+in both directions. It tests the half-turn inequalities at rational cosines,
+verifies the counterexamples by exact phase identities and bounds the
+limiting exponential using the alternating series for $e^{-1}$.

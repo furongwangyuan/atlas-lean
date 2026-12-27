@@ -64,6 +64,40 @@ def loss(c, cosine):
                for i, p in c.items() for j, q in c.items())
 
 
+def grid_domains():
+    """Distinguish offsets on the line from indices on a three-cell grid."""
+    def update(c, u, j):
+        return sum(w * u(j + m) for m, w in c.items())
+
+    signed = {0: Q(3, 2), 3: Q(-1, 2)}
+
+    def step(j):
+        return int(j >= 3)
+
+    assert update(signed, step, 0) - update(signed, step, -1) == -Q(1, 2)
+    spread = {0: Q(1, 2), 3: Q(1, 2)}
+    for c in (signed, spread):
+        # Testing the three unit pulses checks the entire periodic operator.
+        for r in range(3):
+            def pulse(j, active=r):
+                return int(j % 3 == active)
+
+            assert all(update(c, pulse, j) == pulse(j) for j in range(3))
+
+    # The two nonconstant three-cell modes have cosine -1/2.
+    assert moments(spread) == (Q(3, 2), Q(9, 4))
+    assert loss(spread, -Q(1, 2)) == 0
+    assert loss(spread, Q(0)) == Q(1, 2)  # pi/2 is incompatible with period three.
+
+    near = {-1: Q(1, 2), 0: Q(1, 2)}
+    mu, variance = moments(near)
+    line = update(near, lambda j: j**2, 0)
+    wrapped = update(near, lambda j: (j % 3)**2, 0)
+    assert line - mu**2 == variance == Q(1, 4)
+    assert wrapped - mu**2 == Q(7, 4)
+    print("Three-cell aliasing, mode loss and the quadratic seam passed.")
+
+
 def half_turn():
     # Each law places six equal atoms on seven possible offsets.
     # For cos(theta) >= 7/8 > cos(pi/6), all diameters through six qualify.
@@ -159,6 +193,7 @@ def short_steps():
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without -O so that assertions are enabled.")
+    grid_domains()
     physical_example()
     half_turn()
     threshold()
